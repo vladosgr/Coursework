@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import pg from 'pg';
-import { config } from './congig';
+import { config } from './config';
 import { pool } from './db';
 
 function quoteIdent(name: string) {

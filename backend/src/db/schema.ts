@@ -32,6 +32,7 @@ export const tutors = pgTable(
     id: uuid('id').primaryKey().defaultRandom(),
     userId: uuid('user_id')
       .notNull()
+      .unique()
       .references(() => users.id, { onDelete: 'cascade' }),
     headline: text('headline').notNull(),
     bio: text('bio').notNull(),
@@ -44,7 +45,7 @@ export const tutors = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
-    check('tutors_experience_years_check', sql`${table.experienceYears} >= 0`),
+    check('tutors_experience_years_check', sql`${table.experienceYears} >= 0 and ${table.experienceYears} <= 60`),
     check('tutors_hourly_rate_check', sql`${table.hourlyRate} > 0`),
     check(
       'tutors_competency_level_check',

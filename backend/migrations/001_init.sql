@@ -3,32 +3,32 @@ CREATE TABLE users (
     email TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
     name TEXT NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE tutors (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_id UUID NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
     headline TEXT NOT NULL,
     bio TEXT NOT NULL,
-    experience_years INT NOT NULL, (experience_years >= 0),
-    hourly_rate DECIMAL(10, 2) NOT NULL, (hourly_rate > 0),
+    experience_years INT NOT NULL CHECK (experience_years >= 0 AND experience_years <= 60),
+    hourly_rate NUMERIC(10, 2) NOT NULL CHECK (hourly_rate > 0),
     competency_level TEXT NOT NULL CHECK (competency_level IN ('beginner', 'intermediate', 'advanced', 'expert')),
     city TEXT NOT NULL,
     phone TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE subjects (
     id serial PRIMARY KEY,
-    name TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL UNIQUE
 );
 
 CREATE TABLE tutor_subjects (
     tutor_id UUID NOT NULL REFERENCES tutors(id) ON DELETE CASCADE,
     subject_id INT NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
-    PRIMARY KEY (tutor_id, subject_id),
+    PRIMARY KEY (tutor_id, subject_id)
 );
 
 CREATE TABLE reviews (
@@ -39,14 +39,14 @@ CREATE TABLE reviews (
     body TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    UNIQUE (tutor_id, author_id),
+    UNIQUE (tutor_id, author_id)
 );
 
 CREATE TABLE favorites (
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     tutor_id UUID NOT NULL REFERENCES tutors(id) ON DELETE CASCADE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    PRIMARY KEY (user_id, tutor_id),
+    PRIMARY KEY (user_id, tutor_id)
 );
 
 CREATE INDEX idx_tutors_level ON tutors (competency_level);
