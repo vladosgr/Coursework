@@ -2,7 +2,8 @@ import cors from '@fastify/cors';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { config } from './config';
 import { HttpError } from './lib/httpError';
-
+import { authRoutes } from './modules/auth/routes';
+import jwtPlugin from '@fastify/jwt';
 export async function createApp(): Promise<FastifyInstance> {
   const app = Fastify({ logger: true });
 
@@ -22,7 +23,12 @@ export async function createApp(): Promise<FastifyInstance> {
     origin: [config.clientOrigin, 'http://127.0.0.1:5173'],
   });
 
+  await app.register(jwtPlugin, {
+    secret: config.jwtSecret,
+  });
+
   app.get('/api/health', async () => ({ ok: true }));
+  await authRoutes(app);
 
   return app;
 }
